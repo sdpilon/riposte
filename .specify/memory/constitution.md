@@ -89,11 +89,9 @@ model this tool exists to avoid.
 ## Development Practices
 
 Foundational engineering practices — quality gates, release automation, self-host
-packaging, security hardening, and related process hygiene — are defined and kept
-current in this repo's `.policy/` layer, not duplicated here:
-[`.policy/`](../../.policy/) (rules 001–010: the branch-protection and
-compliance-audit obligations). `process-hygiene`-labeled GitHub issues are the live
-record of unmet obligations — never restated here.
+packaging, and security hardening — are described in `CONTRIBUTING.md` and
+`AGENTS.md`, not duplicated here. This document governs product and engineering
+decisions; it is not a process checklist.
 
 ## Success Criteria
 
@@ -122,9 +120,9 @@ using semantic versioning:
 **Compliance review**: every feature or plan MUST be checked against these
 principles before implementation begins (not retrofitted after). Any complexity or
 exception that appears to conflict with a principle MUST be justified explicitly in
-the relevant plan, or the plan MUST be revised instead. Development Practices
-obligations are checked separately and on an ongoing basis: rules 001 and 003–008
-and 010 through the CI-driven compliance audit, and rule 002 through the maintainer's
-review of the branch-protection ruleset — not via this per-feature review.
+the relevant plan, or the plan MUST be revised instead. Process obligations outside
+these principles are reviewed separately and on an ongoing basis — through the
+maintainer's review of the branch-protection ruleset and the quality gate — not via
+this per-feature review.
 
-**Version**: 1.3.2 | **Ratified**: 2026-09-25 | **Last Amended**: 2026-10-03
+**Version**: 1.3.3 | **Ratified**: 2026-09-25 | **Last Amended**: 2026-12-08
