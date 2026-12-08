@@ -58,35 +58,36 @@ Claude's own memory system staying intact.
 
 ## GitHub
 
-- Every commit goes through a PR, no exceptions by file type — but that's no
-  constraint on cardinality: batch commits into one PR when useful, related or
-  not, or use a single-commit PR, either is fine.
+- Every commit goes through a PR — `main`'s ruleset enforces it. That's
+  mechanical, not a judgement call, and it says nothing about cardinality: batch
+  commits into one PR when useful, or send a single-commit PR.
 - Before opening: run the full local quality gate (`pnpm check`: type-check,
   lint, format, test) — same commands as CI — and confirm green.
-- Draft the PR body from `.github/PULL_REQUEST_TEMPLATE.md`, filled in section
-  by section. Write it to a temp file, pass via `--body-file`.
-- Never open a PR unasked just because a branch was pushed — separate
-  authorizations.
-- Never merge, regardless of CI status or how trivial the change looks — that's
-  always a human decision.
-- Where the platform supports it, merge approval should also be a technical gate
-  (required review from an identity distinct from whoever opened the PR), not
-  only a written instruction.
-- After opening a PR, always ask whether to monitor it (e.g. CI status) — don't
-  start unprompted, don't skip asking.
+- Keep the PR body short: what changed and how it was verified. Use
+  `.github/PULL_REQUEST_TEMPLATE.md`'s headings and write it to a temp file,
+  passed via `--body-file`; don't pad them.
+- Opening the PR is part of delivering work you were asked to do. Don't open one
+  for a branch pushed for some other reason.
+- Merge on green is routine: once `Quality gate` passes, squash-merge and delete
+  the branch. Don't wait for a review pass — there is no second reviewer, and
+  the review happened in the thread before the push.
+- Don't merge on red, and don't merge work the request didn't authorize landing
+  ("implement this" is not "land this"). When it did authorize landing ("merge
+  it when green"), don't come back to ask again.
+- After opening a PR, ask whether to monitor it (e.g. CI status) — don't start
+  unprompted.
 
 ## Process compliance
 
 - Don't hand-maintain status of process obligations anywhere (memory, docs,
   comments) — `process-hygiene`-labeled GitHub issues are the only source of
   truth for what's currently unmet.
-- Branch protection for `main` is managed via a checked-in ruleset file, and
-  requires approval from an identity distinct from whoever opened the PR before
-  it can merge — not just a written instruction trusted to be followed. Changing
-  or applying the ruleset itself is always the maintainer's own broader-scoped
-  session — never attempt that with this repo's day-to-day credentials.
-  Reading/verifying its current state is fine with day-to-day credentials,
-  provided the PAT in use actually carries `administration:read`.
+- `main`'s branch protection is a GitHub ruleset: required `Quality gate`, no
+  force-pushes, no deletions, linear history. It does not require an approval.
+  Changing the ruleset is always the maintainer's own broader-scoped session —
+  never attempt that with this repo's day-to-day credentials. Reading/verifying
+  its current state is fine with day-to-day credentials, provided the PAT in use
+  actually carries `administration:read`.
 
 ## Visibility
 

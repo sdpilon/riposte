@@ -41,7 +41,7 @@ the narrative version.
 ```mermaid
 flowchart LR
     A["Feature branch<br/>(short-lived; worktree if isolated)"]
-    -->|"PR: review + CI required"| B(("main<br/>(single trunk)"))
+    -->|"PR: quality gate required"| B(("main<br/>(single trunk)"))
     B -->|"every merge"| C["Vercel: continuous<br/>production deploy"]
     B -->|"qualifying merge<br/>(feat / fix)"| D["Semver tag +<br/>GitHub Release"]
     D -.->|"pin point,<br/>not a gate"| E["Self-hosters"]
@@ -49,10 +49,12 @@ flowchart LR
 
 ## Opening a pull request
 
-Every change — including a one-line doc fix — goes through a pull request.
-That's a constraint on commits never skipping a PR, not on how many commits one
-PR holds — a PR can be a single commit or several batched together, related or
-not — each commit just needs to be its own coherent change.
+Every change goes through a pull request — `main`'s ruleset requires one, so
+it's a mechanism rather than a habit to remember. It is not a review gate: with
+a single maintainer and no second reviewer, the review happens in the work
+session, on the diff, before anything is pushed. The PR's job is to run the
+quality gate against the exact commit that will land, and to leave a readable
+record of why the change exists.
 
 1. Run the full local quality gate (`pnpm check`: type-check, lint, format,
    test) — the same commands CI runs — and confirm it's green before opening.
@@ -62,30 +64,21 @@ not — each commit just needs to be its own coherent change.
 2. (Automation) Husky's pre-commit hook formats staged files via lint-staged and
    its pre-push hook runs `pnpm check`; CI runs the same set via `pnpm verify`.
    Use `--no-verify` only deliberately — CI remains the backstop.
-3. Fill out `.github/PULL_REQUEST_TEMPLATE.md` section by section against what
-   actually changed. Don't write a freeform description instead.
-4. Open the PR against `main`.
-5. A human merges every PR, always — never an automated process, regardless of
-   CI status.
+3. Keep the body short: what changed, how it was verified, and anything a reader
+   would otherwise have to reconstruct from the diff. The
+   `.github/PULL_REQUEST_TEMPLATE.md` headings are enough; don't pad them.
+4. Open the PR against `main`, wait for `Quality gate`, then squash-merge and
+   delete the branch. Merging on green is routine — merging on red, or merging
+   work the request didn't authorize landing, is not.
 
-## Keeping process commitments honest
+## Branch protection
 
-CI includes a non-blocking check, on pushes to `main`, that a handful of
-foundational practices — release automation, self-host packaging, self-host
-documentation, security hardening for external content, the demo path, no
-hardcoded identities, the committed-vs-personal boundary — still hold. Any gap
-it finds becomes a GitHub issue labeled `process-hygiene`; that label is the
-current source of truth for what's outstanding.
-
-The audit never checks an obligation that needs credentials beyond what CI
-already holds, so the branch-protection obligations are excluded from it.
-
-`main`'s branch protection is a checked-in ruleset rather than a page in
-GitHub's UI, and it technically requires approval from someone other than
-whoever opened the PR before a merge can happen — not just a convention
-everyone's trusted to follow. Changing the ruleset always needs the maintainer's
-own broader-scoped access. Reading or verifying its current state doesn't —
-day-to-day credentials can do that once they carry read-only GitHub
+`main` is protected by a GitHub ruleset: no force-pushes, no deletions, linear
+history, a required pull request, and a required `Quality gate` status check. It
+does **not** require an approval — there is no second reviewer — so what's
+enforced is mechanical (CI passed on the commit being merged) rather than a
+sign-off. Changing the ruleset needs the maintainer's own broader-scoped access;
+reading it needs nothing beyond day-to-day credentials with read-only GitHub
 Administration access.
 
 ## Visibility: what goes in this repo
