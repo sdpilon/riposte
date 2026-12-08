@@ -68,9 +68,6 @@ DB helpers: `pnpm db:generate` (schema changes → migration), `pnpm db:migrate`
 - Spec 002 (sortable, freshness/staleness listing) is specified but not
   implemented; dashboard still orders by owner/name and has no sort/freshness
   UI.
-- CI has a non-blocking `compliance-audit` job that runs
-  `bash .github/scripts/policy-audit.sh`, which is intentionally absent right
-  now; the step fails but does not fail the job.
 - `prettier` ignores `.claude/`, `.specify/`, `.opencode/`, and `specs/`;
   Markdown in the tracked root and docs/ is format-checked. Run `pnpm format`
   after docs-heavy changes.
@@ -80,5 +77,4 @@ DB helpers: `pnpm db:generate` (schema changes → migration), `pnpm db:migrate`
 ## Where process docs live
 
 - `CLAUDE.md` (agent-operational), `CONTRIBUTING.md` (human narrative), `/docs`
-  (PRD, engineering practices, tool notes). Read `.policy/README.md` before
-  editing process rules.
+  (PRD, engineering practices, tool notes).
