@@ -11,6 +11,7 @@ lib/db/migrations/meta/
 # Markdown *is* formatted in the tracked root and docs/, but not in these.
 .policy/
 .claude/
+.delta/
 .specify/
 .opencode/
 .agents/skills/speckit-*/
