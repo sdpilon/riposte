@@ -4,6 +4,17 @@ CLAUDE.local.md
 # agent worktrees (GIT-3)
 /.claude/worktrees/
 
+# Agent + Spec Kit scaffolding is installed per checkout by its own CLI
+# (`specify init`, `specify integration install`) — regenerated rather than
+# edited, so it isn't committed, the same way node_modules isn't. The
+# constitution is the one hand-authored file in there.
+.claude/
+.opencode/
+.specify/*
+!.specify/memory/
+.specify/memory/.constitution-template.json
+.agents/skills/speckit-*/
+
 # dependencies
 /node_modules
 /.pnp
