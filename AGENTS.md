@@ -62,6 +62,11 @@ DB helpers: `pnpm db:generate` (schema changes → migration), `pnpm db:migrate`
   is rejected (FR-005).
 - Note: `classifyRepo` treats `hasAnyActivity` as “ever”, so
   quiet-but-once-active repos are included and can be “stalled”.
+- Release tags are cut in CI, not by hand: `.github/workflows/release.yml` on
+  any push to `main` (`feat`→minor, `fix`→patch, breaking→major, nothing else).
+  The decision lives in `.github/scripts/next-version.mjs` (unit-tested in
+  `tests/unit/next-version.test.ts`); `release.sh` pushes an annotated tag and a
+  GitHub Release, never a commit.
 
 ## Common mistakes
 

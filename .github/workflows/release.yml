@@ -1,0 +1,31 @@
+# Cuts a release tag on every push to `main` and lets the scripts decide whether
+# that push qualifies (feat/fix/breaking, per CONTRIBUTING.md). Tags are for
+# self-hosters to pin to; the Vercel deploy is separate and keeps tracking `main`
+# HEAD, so a release never gates or delays it.
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+# Two pushes landing at once must not race to cut the same tag.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    name: Cut release tag
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Tag and publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/release.sh
