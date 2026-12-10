@@ -49,12 +49,16 @@ Claude's own memory system staying intact.
   everything through a short-lived branch and a PR instead (a worktree only when
   that work needs isolation).
 - Release tags are cut automatically from qualifying merges to `main` — no
-  manual release step, no separate release branch/PR. Whatever tool implements
-  003 must only push tags, never a commit back to `main`, or it'll conflict
-  with 001. They're for self-hosters to pin to, not a gate on the maintainer's
-  own deployment: don't wire anything that makes the maintainer's own Vercel
-  production deploy wait on a release tag being cut — it already deploys
-  continuously from `main` HEAD, gated by the PR review each merge went through.
+  manual release step, no separate release branch/PR.
+  `.github/workflows/release.yml` runs `.github/scripts/release.sh`, which
+  decides via `.github/scripts/next-version.mjs`: `feat` -> minor, `fix` ->
+  patch, `!`/`BREAKING CHANGE:` -> major, everything else -> no tag. It pushes
+  only an annotated tag and a GitHub Release — never a commit back to `main`,
+  which is why `package.json`'s `private` version is not bumped. They're for
+  self-hosters to pin to, not a gate on the maintainer's own deployment: don't
+  wire anything that makes the maintainer's own Vercel production deploy wait on
+  a release tag being cut — it already deploys continuously from `main` HEAD,
+  gated by the PR review each merge went through.
 
 ## GitHub
 

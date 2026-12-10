@@ -33,17 +33,27 @@ the narrative version.
   branch, no release branch — just `main` and whatever branch you're currently
   working on (a worktree only if that work needs isolation).
 - Release tags are cut automatically from qualifying merges to `main` — there's
-  no manual release step to run. They exist so self-hosters have a known-good
-  version to pin to; they don't gate or delay the maintainer's own continuous
-  deployment, which tracks `main` HEAD directly (the PR review your change just
-  went through is already that gate).
+  no manual release step to run, no release branch, no standing release PR.
+  `.github/workflows/release.yml` runs `.github/scripts/release.sh`, which asks
+  `.github/scripts/next-version.mjs` what to cut: `feat` bumps the minor, `fix`
+  the patch, and a `!` / `BREAKING CHANGE:` marker the major (so on a pre-1.0
+  tree `v1.0.0` only happens when you write that marker deliberately). Every
+  other type releases nothing. The base is the highest `vX.Y.Z` tag, and the
+  workflow pushes an annotated tag plus a GitHub Release — never a commit, so
+  `package.json` stays `private` and is not version-bumped; the tag is the
+  version of record. Because the scan starts at the last tag, a failed run is
+  not a lost release: the next qualifying merge picks it up (before the first
+  tag exists, only the pushed merge counts, not all of history). Tags exist so
+  self-hosters have a known-good version to pin to; they don't gate or delay the
+  maintainer's continuous deployment, which tracks `main` HEAD directly (the PR
+  review your change just went through is already that gate).
 
 ```mermaid
 flowchart LR
     A["Feature branch<br/>(short-lived; worktree if isolated)"]
     -->|"PR: quality gate required"| B(("main<br/>(single trunk)"))
     B -->|"every merge"| C["Vercel: continuous<br/>production deploy"]
-    B -->|"qualifying merge<br/>(feat / fix)"| D["Semver tag +<br/>GitHub Release"]
+    B -->|"qualifying merge<br/>(feat / fix / breaking)"| D["Semver tag +<br/>GitHub Release"]
     D -.->|"pin point,<br/>not a gate"| E["Self-hosters"]
 ```
 

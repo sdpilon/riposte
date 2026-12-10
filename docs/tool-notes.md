@@ -201,6 +201,15 @@ lessons also carry.
   token lacks the scope for that (see the `gh` CLI section above), hand the
   exact re-run step to a human rather than trying to work around the missing
   scope.
+- **When the trunk must never receive an automated commit, the release PR half
+  of this pattern is unavailable — implement the tag half directly instead.**
+  Release-please's version bump and changelog land as a standing PR, i.e. a
+  commit back to the trunk; riposte forbids that (see `CLAUDE.md`), so
+  `.github/scripts/next-version.mjs` computes the bump and `release.sh` pushes
+  only an annotated tag plus a GitHub Release. A hand-rolled version of this is
+  small enough to be worth it: the whole rule is one file plus its test, and it
+  avoids a dependency whose default behavior (publish, standing PR, config file)
+  would all have to be switched off.
 
 ## SolidStart (or any framework with RPC-style server actions)
 
