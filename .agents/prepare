@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+
+# Repo-owned setup: install the per-checkout Spec Kit scaffolding that Git
+# does not track. `zed` writes `.agents/skills/`, which Delta reads; set
+# SPECIFY_INTEGRATION to use a different agent/editor integration.
+command -v specify >/dev/null 2>&1 || {
+  echo "specify CLI not found in PATH; install it from https://github.com/github/spec-kit" >&2
+  exit 1
+}
+
+integration="${SPECIFY_INTEGRATION:-zed}"
+specify init --here --force --non-interactive --integration "$integration"
