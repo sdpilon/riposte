@@ -9,7 +9,10 @@ the narrative version.
 
 - **Adds or changes product behavior** → work through Spec Kit end to end:
   `speckit-specify`, then `speckit-clarify`, `speckit-plan`, `speckit-tasks`,
-  `speckit-implement`.
+  `speckit-implement`. Those skills and the `.specify/` scaffolding they call
+  are installed per checkout rather than committed, so in a fresh clone run
+  `specify init --here --force --integration <agent>` first; it leaves the
+  committed `.specify/memory/constitution.md` alone.
 - **A trivial, unambiguous fix** (typo, obviously-correct one-line bug fix) →
   skip straight to a normal commit. When in doubt, treat it as the first case.
 

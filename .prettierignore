@@ -13,4 +13,5 @@ lib/db/migrations/meta/
 .claude/
 .specify/
 .opencode/
+.agents/skills/speckit-*/
 specs/
