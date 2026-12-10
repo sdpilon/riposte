@@ -60,6 +60,12 @@ lessons also carry.
   leaving a request that just hangs forever with no visible failure. Prefer a
   sanitizer with no real DOM dependency for any server-side code path targeting
   a serverless/edge bundle.
+- **A throw from `instrumentation.ts`'s `register()` does not stop the server.**
+  Next.js logs "Failed to prepare server … loading instrumentation hook" and
+  keeps the process running, with every request answering 500 — a container that
+  looks up while serving nothing. If a startup step is meant to be fatal, log it
+  and call `process.exit(1)` so a restart policy can retry. (Verified on Next
+  16.3.6 with a failing migration in `register()`.)
 - **`deployment_status` events (and anything triggered by them, like a
   post-deploy smoke test) don't fire for a skipped build.** Skipping a
   platform's build for certain pushes (e.g. docs-only changes) via an "ignored
