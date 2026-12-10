@@ -239,9 +239,9 @@ gh repo view --json squashMergeAllowed,mergeCommitAllowed,rebaseMergeAllowed
 
 Require `squashMergeAllowed: true`. If it is false, stop before merging and
 report that squash merging is disabled; do not switch to merge commits or
-rebase, and do not use `--admin`. The documented strategy is squash-merge
-(`CONTRIBUTING.md`, "Opening a pull request"); the ruleset requires linear
-history and allows squash/rebase.
+rebase, and do not use `--admin`. Squash is the repository's only allowed merge
+method (`CONTRIBUTING.md`, "Opening a pull request"); the settings and ruleset
+above are authoritative.
 
 Read the active `main` ruleset and require all of the following:
 
@@ -440,8 +440,9 @@ this change.
 
 Do not wait for or verify the Vercel production deployment, and do not wait for
 or create a release tag. `CONTRIBUTING.md` describes continuous deployment from
-`main` and automatic release tags, but `.github/workflows/` contains only
-`ci.yml`; neither is part of the merge gate.
+`main` and automatic release tags; `.github/workflows/release.yml` also runs on
+every push to `main`, but neither the deploy nor the tag is part of the merge
+gate.
 
 Report the PR URL, the merge commit SHA, confirmation that the required
 `Quality gate` passed on the merged head, that `main` is up to date, and any
@@ -478,6 +479,8 @@ settings change, or a self-approval to get past one of these conditions.
 - `package.json` — `scripts.check`, `scripts.verify`, `scripts.test`.
 - `.github/workflows/ci.yml` — `Quality gate` job, Node 22,
   `pnpm install --frozen-lockfile`, type-check, lint, format check, test.
+- `.github/workflows/release.yml` — release tagging on pushes to `main`; outside
+  the merge gate.
 - `.husky/pre-push` — runs `pnpm check`; `.husky/pre-commit` — lint-staged;
   `.husky/_` is Husky's `core.hooksPath` target that dispatches to those hooks.
 - `.github/PULL_REQUEST_TEMPLATE.md` — Summary, Test plan, Checklist headings.
@@ -487,7 +490,5 @@ settings change, or a self-approval to get past one of these conditions.
 - `AGENTS.md` — quality gate and Prettier workflow.
 - `.specify/memory/constitution.md` — "Governance" compliance review.
 - `docs/tool-notes.md` — ruleset read permissions for non-admin tokens.
-- `.github/workflows/` — only `ci.yml` exists, so no release workflow is part of
-  the merge gate.
 - `gh pr merge --help` and `gh pr checks --help` — verified flag behavior for
   `--squash`, `--match-head-commit`, `--required`, and `--watch`.
