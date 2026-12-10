@@ -1,0 +1,43 @@
+# Self-host stack: the app plus the database it needs, on one command.
+# Copy .env.example to .env and fill in GITHUB_TOKEN, LLM_PROVIDER, LLM_MODEL
+# and LLM_API_KEY first — see README.md.
+services:
+  app:
+    build: .
+    image: riposte:local
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # Defaults to the bundled database below. Set DATABASE_URL in .env (and
+      # drop the db service) to use a Postgres you already run instead.
+      DATABASE_URL: ${DATABASE_URL:-postgres://riposte:riposte@db:5432/riposte}
+      DB_DRIVER: ${DB_DRIVER:-postgres}
+      RUN_MIGRATIONS_ON_START: "1"
+      ADVANCE_INTERVAL_SECONDS: ${ADVANCE_INTERVAL_SECONDS:-15}
+    ports:
+      - "${PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    # Not published to the host — reachable only from the app container on
+    # the compose network. The password is a local default; change it here and
+    # in DATABASE_URL if the host itself is shared.
+    environment:
+      POSTGRES_USER: riposte
+      POSTGRES_PASSWORD: riposte
+      POSTGRES_DB: riposte
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U riposte -d riposte"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  pgdata:

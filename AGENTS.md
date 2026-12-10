@@ -8,8 +8,10 @@
   `tracked_repos` + latest `assessments`.
 - Run API: `app/api/runs/route.ts` (trigger), `app/api/runs/[runId]/route.ts`
   (status), `app/api/runs/advance/route.ts` (Vercel cron chunk).
-- DB: Drizzle ORM over Neon serverless HTTP; schema in `lib/db/schema.ts`,
-  migrations in `lib/db/migrations/`.
+- DB: Drizzle ORM, two drivers behind `lib/db/client.ts` selected by `DB_DRIVER`
+  — Neon serverless HTTP (default) or `postgres.js` TCP for
+  self-host/`pnpm dev`; schema in `lib/db/schema.ts`, migrations in
+  `lib/db/migrations/`.
 
 ## Commands
 
@@ -20,6 +22,10 @@ cp .env.example .env.local
 pnpm db:migrate
 pnpm dev                            # http://localhost:3000
 ```
+
+Self-host path (see `README.md`): `cp .env.example .env`, fill in the
+credentials, then `docker compose up -d`. The stack sets `DB_DRIVER=postgres`,
+applies migrations at boot, and advances runs itself.
 
 Quality gate (same as CI, run in this order):
 
@@ -53,8 +59,10 @@ DB helpers: `pnpm db:generate` (schema changes → migration), `pnpm db:migrate`
   code must not branch on vendor.
 - `lib/db/client.ts` is lazy: importing it does not require `DATABASE_URL`; only
   running a query does.
-- A run is chunked: `POST /api/runs` inserts a queued run; Vercel cron
-  (`vercel.json`) and `advanceRun` process≤25 repos in ≤8s.
+- A run is chunked: `POST /api/runs` inserts a queued run; `advanceRun`
+  processes ≤25 repos in ≤8s. Something must keep calling it: Vercel cron
+  (`vercel.json`) on the hosted deployment, `lib/runs/advance-loop.ts` in-app
+  when `ADVANCE_INTERVAL_SECONDS` is set (Docker, `pnpm dev`).
 - Discovery/listing happens in one pass and is not resumable; assume rate limits
   can kill a first tick.
 - Assessments are insert-only; “current” assessment is newest `created_at`.
@@ -76,6 +84,9 @@ DB helpers: `pnpm db:generate` (schema changes → migration), `pnpm db:migrate`
 - `prettier` ignores `.claude/`, `.specify/`, `.opencode/`, and `specs/`;
   Markdown in the tracked root and docs/ is format-checked. Run `pnpm format`
   after docs-heavy changes.
+- `db.execute()` returns `{ rows }` under the Neon HTTP driver but a row array
+  under `postgres.js`. Use `executeRows()` from `lib/db/client.ts` rather than
+  calling `execute` directly.
 - Real end-to-end runs need env vars and a live Postgres DB; unit tests mock the
   DB and need none.
 

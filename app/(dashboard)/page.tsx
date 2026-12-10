@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { db } from "@/lib/db/client";
+import { executeRows } from "@/lib/db/client";
 import { RepoList, type RepoListItem } from "@/components/repo-list/repo-list";
 import { RunTriggerButton } from "@/components/repo-list/run-trigger-button";
 
@@ -29,7 +29,7 @@ interface RepoListingRow {
  * (engineering-practices.md's "latest per key" lesson).
  */
 async function getRepoListing(): Promise<RepoListItem[]> {
-  const result = await db.execute<RepoListingRow>(sql`
+  const rows = await executeRows<RepoListingRow>(sql`
     SELECT
       tr.id,
       tr.owner,
@@ -50,7 +50,7 @@ async function getRepoListing(): Promise<RepoListItem[]> {
     ORDER BY tr.owner, tr.name
   `);
 
-  return result.rows.map((row) => ({
+  return rows.map((row) => ({
     id: row.id,
     owner: row.owner,
     name: row.name,
